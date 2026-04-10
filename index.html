@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Interactive Personal Profile</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+
+body {
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg, #b8e3e9, #dff6f9);
+    padding: 20px;
+}
+
+/* MAIN CONTAINER */
+.container {
+    max-width: 800px;
+    margin: auto;
+    background: white;
+    padding: 25px;
+    border-radius: 15px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+}
+
+/* PROFILE SECTION */
+.profile {
+    text-align: center;
+}
+
+.profile img {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    cursor: pointer;
+    border: 4px solid #3498db;
+    transition: 0.3s;
+}
+
+.profile img:hover {
+    transform: scale(1.05);
+}
+
+/* TEXT */
+h2 {
+    margin: 10px 0;
+}
+
+p {
+    color: #555;
+}
+
+/* BUTTONS */
+button {
+    margin: 5px;
+    padding: 7px 14px;
+    cursor: pointer;
+    border: none;
+    border-radius: 6px;
+    background: #3498db;
+    color: white;
+    font-weight: bold;
+    transition: 0.3s;
+}
+
+button:hover {
+    opacity: 0.85;
+}
+
+/* DELETE BUTTON (RED) */
+button[onclick*="deleteSelected"] {
+    background: #e74c3c;
+}
+
+button[onclick*="deleteSelected"]:hover {
+    background: #c0392b;
+}
+
+/* RESET BUTTON */
+button[onclick="resetAll()"] {
+    background: #2c3e50;
+}
+
+button[onclick="resetAll()"]:hover {
+    background: #1a252f;
+}
+
+/* LIST STYLE */
+ul {
+    list-style: none;
+    padding: 0;
+}
+
+li {
+    padding: 10px;
+    margin: 6px 0;
+    background: #ecf0f1;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+li:hover {
+    background: #d0e6ea;
+}
+
+/* SELECTED ITEM */
+.selected {
+    background: #f39c12 !important;
+    color: white;
+}
+
+/* EDUCATION */
+#education p {
+    padding: 8px;
+    background: #f4f4f4;
+    border-radius: 5px;
+    margin: 5px 0;
+}
+
+/* INPUT (when editing) */
+input {
+    padding: 6px;
+    margin: 5px;
+    border-radius: 5px;
+    border: 1px solid #ccc;
+}
+
+h3 {
+    margin-top: 20px;
+    color: #2c3e50;
+}
+
+</style>
+
+</head>
+<body>
+
+<div class="container">
+
+<div class="profile">
+    <img id="profilePic" src="">
+    <input type="file" id="fileInput" hidden>
+
+    <h2 id="name">John Larry Vivero</h2>
+    <button onclick="editName()">Edit Name</button>
+
+    <p id="bio">BSIT 2D Student</p>
+    <button onclick="editBio()">Edit Bio</button>
+</div>
+
+<hr>
+
+<h3>Skills</h3>
+<ul id="skills">
+    <li draggable="true">HTML</li>
+    <li draggable="true">CSS</li>
+    <li draggable="true">JavaScript</li>
+</ul>
+
+<button onclick="addSkill()">Add Skill</button>
+<button onclick="deleteSelected('skills')">Delete</button>
+
+<hr>
+
+<h3>Education</h3>
+<div id="education">
+    <p contenteditable="false">Partido State University - Bachelor of Science in Information Technology - 2026</p>
+</div>
+
+<div id="education">
+    <p contenteditable="false">San Jose National High School - Computer System Servicing - 2022 - 2024</p>
+</div>
+
+<button onclick="editEducation()">Edit</button>
+<button onclick="addEducation()">Add</button>
+
+<hr>
+
+<h3>Hobbies</h3>
+<ul id="hobbies">
+    <li draggable="true">Gaming</li>
+    <li draggable="true">Music</li>
+    <li draggable="true">Coding</li>
+</ul>
+<button onclick="addHobby()">Add Hobby</button>
+<button onclick="deleteSelected('hobbies')">Delete</button>
+
+<hr>
+
+<button onclick="resetAll()">RESET</button>
+
+</div>
+
+<script>
+
+// APPLY EVENTS TO LIST ITEMS
+function addEvents(li){
+    li.onclick = () => {
+        li.classList.toggle("selected");
+        saveData();
+    };
+
+    li.ondragstart = e => {
+        window.dragged = li;
+    };
+
+    li.ondragover = e => e.preventDefault();
+
+    li.ondrop = e => {
+        e.preventDefault();
+        li.parentNode.insertBefore(window.dragged, li);
+        saveData();
+    };
+}
+
+document.querySelectorAll("li").forEach(addEvents);
+
+
+// SAVE DATA
+function saveData(){
+    let data = {
+        name: document.getElementById("name").innerText,
+        bio: document.getElementById("bio").innerText,
+        pic: document.getElementById("profilePic").src,
+        skills: document.getElementById("skills").innerHTML,
+        hobbies: document.getElementById("hobbies").innerHTML,
+        education: document.getElementById("education").innerHTML
+    };
+
+    localStorage.setItem("profileData", JSON.stringify(data));
+}
+
+
+// LOAD DATA
+window.onload = () => {
+    let data = JSON.parse(localStorage.getItem("profileData"));
+
+    if(data){
+        document.getElementById("name").innerText = data.name;
+        document.getElementById("bio").innerText = data.bio;
+        document.getElementById("profilePic").src = data.pic;
+        document.getElementById("skills").innerHTML = data.skills;
+        document.getElementById("hobbies").innerHTML = data.hobbies;
+        document.getElementById("education").innerHTML = data.education;
+
+        document.querySelectorAll("li").forEach(addEvents);
+    }
+};
+
+
+// PROFILE PIC
+document.getElementById("profilePic").onclick = () => {
+    document.getElementById("fileInput").click();
+};
+
+document.getElementById("fileInput").onchange = function(){
+    let file = this.files[0];
+    let reader = new FileReader();
+
+    reader.onload = function(e){
+        document.getElementById("profilePic").src = e.target.result;
+        saveData();
+    }
+
+    reader.readAsDataURL(file);
+};
+
+
+// EDIT NAME
+function editName(){
+    let name = document.getElementById("name");
+    let input = document.createElement("input");
+    input.value = name.innerText;
+
+    input.onblur = save;
+    input.onkeypress = e => { if(e.key==="Enter") save(); };
+
+    function save(){
+        name.innerText = input.value;
+        input.replaceWith(name);
+        saveData();
+    }
+
+    name.replaceWith(input);
+    input.focus();
+}
+
+
+// EDIT BIO
+function editBio(){
+    let bio = document.getElementById("bio");
+    let input = document.createElement("input");
+    input.value = bio.innerText;
+
+    input.onblur = save;
+    input.onkeypress = e => { if(e.key==="Enter") save(); };
+
+    function save(){
+        bio.innerText = input.value;
+        input.replaceWith(bio);
+        saveData();
+    }
+
+    bio.replaceWith(input);
+    input.focus();
+}
+
+
+// ADD SKILL
+function addSkill(){
+    let ul = document.getElementById("skills");
+    let input = document.createElement("input");
+    ul.appendChild(input);
+    input.focus();
+
+    input.onkeypress = e => {
+        if(e.key==="Enter"){
+            let li = document.createElement("li");
+            li.innerText = input.value;
+            li.draggable = true;
+            addEvents(li);
+            ul.replaceChild(li, input);
+            saveData();
+        }
+    };
+}
+
+
+// ADD HOBBY
+function addHobby(){
+    let ul = document.getElementById("hobbies");
+    let input = document.createElement("input");
+    ul.appendChild(input);
+    input.focus();
+
+    input.onkeypress = e => {
+        if(e.key==="Enter"){
+            let li = document.createElement("li");
+            li.innerText = input.value;
+            li.draggable = true;
+            addEvents(li);
+            ul.replaceChild(li, input);
+            saveData();
+        }
+    };
+}
+
+
+// DELETE
+function deleteSelected(id){
+    let items = document.querySelectorAll("#"+id+" .selected");
+    items.forEach(item => item.remove());
+    saveData();
+}
+
+
+// EDUCATION
+function editEducation(){
+    document.querySelectorAll("#education p").forEach(p => {
+        p.contentEditable = true;
+        p.onblur = () => {
+            p.contentEditable = false;
+            saveData();
+        };
+    });
+}
+
+function addEducation(){
+    let div = document.getElementById("education");
+    let p = document.createElement("p");
+    p.contentEditable = true;
+    p.innerText = "New Education";
+    div.appendChild(p);
+    saveData();
+}
+
+
+// RESET
+function resetAll(){
+    localStorage.clear();
+    location.reload();
+}
+
+</script>
+
+</body>
+</html>
